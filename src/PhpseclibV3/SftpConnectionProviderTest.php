@@ -100,6 +100,26 @@ class SftpConnectionProviderTest extends TestCase
     /**
      * @test
      */
+    public function authenticating_with_the_private_key_content(): void
+    {
+        $provider = SftpConnectionProvider::fromArray([
+            'host' => 'localhost',
+            'username' => 'bar',
+            'privateKey' => file_get_contents(__DIR__ . '/../../test_files/sftp/id_rsa'),
+            'passphrase' => 'secret',
+            'port' => 2222,
+        ]);
+
+        $connection = null;
+        $this->runWithRetries(function () use (&$connection, $provider) {
+            $connection = $provider->provideConnection();
+        });
+        $this->assertInstanceOf(SFTP::class, $connection);
+    }
+
+    /**
+     * @test
+     */
     public function authenticating_with_an_invalid_private_key(): void
     {
         $provider = SftpConnectionProvider::fromArray(
