@@ -14,6 +14,7 @@ class CalculateChecksumFromStreamTest extends TestCase
 {
     /**
      * @test
+     *
      * @dataProvider incomplete_streams
      */
     public function incomplete_reads_do_not_return_checksums(bool $mounted, string $contents, string $algorithm): void
@@ -33,6 +34,7 @@ class CalculateChecksumFromStreamTest extends TestCase
 
     /**
      * @test
+     *
      * @dataProvider complete_streams
      */
     public function complete_streams_are_hashed(bool $mounted, string $contents, string $algorithm): void
