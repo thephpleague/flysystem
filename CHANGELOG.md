@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- [Filesystem] Fail checksum calculation when the stream cannot be read to completion.
+
 ## 3.36.0 - 2026-09-02
 
 - [SFTP V3] Support multiple fingerprints for zero-downtime fingerprint changes.
