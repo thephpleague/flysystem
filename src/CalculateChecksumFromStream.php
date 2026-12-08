@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace League\Flysystem;
 
+use function feof;
 use function hash_final;
 use function hash_init;
 use function hash_update_stream;
@@ -16,6 +17,10 @@ trait CalculateChecksumFromStream
             $algo = (string) $config->get('checksum_algo', 'md5');
             $context = hash_init($algo);
             hash_update_stream($context, $stream);
+
+            if ( ! feof($stream)) {
+                throw UnableToReadFile::fromLocation($path, 'The stream could not be read to completion.');
+            }
 
             return hash_final($context);
         } catch (FilesystemException $exception) {
