@@ -69,6 +69,24 @@ $filesystem = new League\Flysystem\Filesystem($adapter);
 If you want to learn more about the permissions for local adapters,
 read the [docs about unix visibility](/docs/usage/unix-visibility/) 
 
+### Permissions and the umask
+
+The adapter creates directories with PHP's `mkdir()`. This applies to the root directory,
+to `createDirectory`, and to the parent directories created when writing a file.
+The operating system subtracts the [umask](https://www.php.net/manual/en/function.umask.php)
+of the PHP process from the requested permissions, and `0022` is a common default.
+With that umask, a directory configured as `0770` is created as `0750`.
+
+Files written without a `visibility` option get PHP's default permissions,
+`0666` minus the umask (`0644` with a umask of `0022`).
+
+`setVisibility`, and writes that pass a `visibility` option, use `chmod()`,
+which the umask does not affect.
+
+To get the exact permissions for directories, either call `setVisibility` after
+creating the directory, or set the umask of the PHP process with `umask()`.
+Keep in mind that `umask()` changes the umask for the whole process.
+
 ### Symlink Treatment
 
 Symlinks are a concept that are not supported by every adapter, that is why when a directory is listed symlinks have
