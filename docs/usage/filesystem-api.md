@@ -327,6 +327,11 @@ always created (if and when needed).
 
 ### FilesystemWriter::move
 
+For portable code, use `move()` on individual files or objects. Moving a
+directory depends on the adapter: the Local adapter uses the filesystem's
+rename operation, while the AWS S3 adapter copies and deletes one object key
+without moving other objects under the same prefix.
+
 ```php
 try {
     $filesystem->move($source, $destination, $config);
