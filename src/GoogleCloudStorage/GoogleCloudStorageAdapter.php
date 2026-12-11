@@ -150,6 +150,12 @@ class GoogleCloudStorageAdapter implements FilesystemAdapter, PublicUrlGenerator
 
         $options['metadata'] = $metadata;
 
+        $resumable = $config->get('resumable');
+
+        if ($resumable !== null) {
+            $options['resumable'] = $resumable;
+        }
+
         try {
             $this->bucket->upload($contents, $options);
         } catch (Throwable $exception) {
