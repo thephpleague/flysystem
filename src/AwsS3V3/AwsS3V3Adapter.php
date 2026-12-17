@@ -8,6 +8,7 @@ use Aws\Api\DateTimeResult;
 use Aws\S3\S3ClientInterface;
 use DateTimeInterface;
 use Generator;
+use InvalidArgumentException;
 use League\Flysystem\ChecksumAlgoIsNotSupported;
 use League\Flysystem\ChecksumProvider;
 use League\Flysystem\Config;
@@ -94,13 +95,14 @@ class AwsS3V3Adapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumP
         'VersionId',
     ];
 
+    private string $bucket;
     private PathPrefixer $prefixer;
     private VisibilityConverter $visibility;
     private MimeTypeDetector $mimeTypeDetector;
 
     public function __construct(
         private S3ClientInterface $client,
-        private string $bucket,
+        ?string $bucket,
         string $prefix = '',
         ?VisibilityConverter $visibility = null,
         ?MimeTypeDetector $mimeTypeDetector = null,
@@ -110,9 +112,26 @@ class AwsS3V3Adapter implements FilesystemAdapter, PublicUrlGenerator, ChecksumP
         private array $metadataFields = self::EXTRA_METADATA_FIELDS,
         private array $multipartUploadOptions = self::MUP_AVAILABLE_OPTIONS,
     ) {
+        $this->bucket = $bucket ?? $this->bucketFromEndpoint();
         $this->prefixer = new PathPrefixer($prefix);
         $this->visibility = $visibility ?? new PortableVisibilityConverter();
         $this->mimeTypeDetector = $mimeTypeDetector ?? new FinfoMimeTypeDetector();
+    }
+
+    private function bucketFromEndpoint(): string
+    {
+        if ( ! $this->client->getConfig('bucket_endpoint')) {
+            throw new InvalidArgumentException('A bucket is required unless bucket_endpoint is enabled.');
+        }
+
+        // The SDK still needs a Bucket argument when the endpoint includes the bucket.
+        $path = $this->client->getEndpoint()->getPath();
+
+        if ( ! preg_match('#^/([a-zA-Z0-9][a-zA-Z0-9._-]*)/?$#D', $path, $matches)) {
+            throw new InvalidArgumentException('Provide a bucket explicitly unless the endpoint path contains only the bucket name.');
+        }
+
+        return $matches[1];
     }
 
     public function fileExists(string $path): bool
