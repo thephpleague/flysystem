@@ -10,8 +10,10 @@ use League\Flysystem\FilesystemAdapter;
 use League\Flysystem\PathPrefixer;
 use League\Flysystem\UnableToDeleteDirectory;
 use League\Flysystem\UnableToDeleteFile;
+use League\Flysystem\UnableToProvideChecksum;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToWriteFile;
+use LogicException;
 use function getenv;
 
 /**
@@ -177,5 +179,23 @@ class GoogleCloudStorageAdapterTest extends FilesystemAdapterTestCase
         $this->expectException(UnableToRetrieveMetadata::class);
 
         $adapter->visibility('filename.txt');
+    }
+
+    /**
+     * @test
+     */
+    public function failing_to_provide_a_checksum_exposes_the_previous_exception(): void
+    {
+        /** @var GoogleCloudStorageAdapter $adapter */
+        $adapter = $this->adapter();
+        $previous = new LogicException('unknown error');
+        self::$bucket->failForObject($this->prefixPath('filename.txt'), $previous);
+
+        try {
+            $adapter->checksum('filename.txt', new Config());
+            $this->fail('Providing a checksum should have failed.');
+        } catch (UnableToProvideChecksum $exception) {
+            $this->assertSame($previous, $exception->getPrevious());
+        }
     }
 }
