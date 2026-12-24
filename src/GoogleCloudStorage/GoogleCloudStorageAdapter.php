@@ -389,7 +389,7 @@ class GoogleCloudStorageAdapter implements FilesystemAdapter, PublicUrlGenerator
             $checksum = $this->bucket->object($prefixedPath)->info()[$header]
                 ?? throw new LogicException("Header not present: $header");
         } catch (Throwable $exception) {
-            throw new UnableToProvideChecksum($exception->getMessage(), $path);
+            throw new UnableToProvideChecksum($exception->getMessage(), $path, $exception);
         }
 
         return bin2hex(base64_decode($checksum));
