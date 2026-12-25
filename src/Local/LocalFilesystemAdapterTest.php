@@ -429,6 +429,29 @@ class LocalFilesystemAdapterTest extends FilesystemAdapterTestCase
     /**
      * @test
      */
+    public function deleting_a_directory_with_a_junction_does_not_delete_the_target_of_the_junction(): void
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            $this->markTestSkipped('Junctions only exist on Windows.');
+        }
+
+        $adapter = new LocalFilesystemAdapter(static::ROOT);
+        $adapter->write('target/file.txt', 'contents', new Config());
+        $adapter->write('directory/subdir/file.txt', 'contents', new Config());
+        $link = str_replace('/', '\\', static::ROOT . '/directory/subdir/junction');
+        $target = str_replace('/', '\\', static::ROOT . '/target');
+        exec(sprintf('mklink /J "%s" "%s"', $link, $target));
+        $this->assertFileExists($link . '\\file.txt');
+
+        $adapter->deleteDirectory('directory');
+
+        $this->assertDirectoryDoesNotExist(static::ROOT . '/directory');
+        $this->assertFileExists(static::ROOT . '/target/file.txt');
+    }
+
+    /**
+     * @test
+     */
     public function deleting_directories_with_other_directories_in_it(): void
     {
         $adapter = new LocalFilesystemAdapter(static::ROOT);
