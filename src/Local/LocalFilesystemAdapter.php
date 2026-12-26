@@ -188,6 +188,10 @@ class LocalFilesystemAdapter implements FilesystemAdapter, ChecksumProvider
 
     protected function deleteFileInfoObject(SplFileInfo $file): bool
     {
+        if ($this->isJunction($file)) {
+            return @rmdir($file->getPathname());
+        }
+
         switch ($file->getType()) {
             case 'dir':
                 return @rmdir((string) $file->getRealPath());
@@ -196,6 +200,20 @@ class LocalFilesystemAdapter implements FilesystemAdapter, ChecksumProvider
             default:
                 return @unlink((string) $file->getRealPath());
         }
+    }
+
+    /**
+     * PHP does not recognise junctions on Windows as links, it reports no file type for them.
+     */
+    private function isJunction(SplFileInfo $file): bool
+    {
+        if (PHP_OS_FAMILY !== 'Windows') {
+            return false;
+        }
+
+        $stat = @lstat($file->getPathname());
+
+        return $stat !== false && ($stat['mode'] & 0170000) === 0;
     }
 
     public function listContents(string $path, bool $deep): iterable
