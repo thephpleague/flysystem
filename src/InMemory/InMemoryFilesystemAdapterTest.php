@@ -37,6 +37,33 @@ class InMemoryFilesystemAdapterTest extends FilesystemAdapterTestCase
     /**
      * @test
      */
+    public function listing_files_uses_the_configured_mime_type_detector(): void
+    {
+        $adapter = new InMemoryFilesystemAdapter(Visibility::PUBLIC, new ExtensionMimeTypeDetector());
+        $adapter->write('reports/data.csv', 'plain text', new Config());
+
+        $listing = iterator_to_array($adapter->listContents('reports', false));
+
+        $this->assertSame('text/csv', $listing[0]->mimeType());
+    }
+
+    /**
+     * @test
+     */
+    public function listing_files_allows_an_unknown_mime_type(): void
+    {
+        $detector = new ExtensionMimeTypeDetector(new EmptyExtensionToMimeTypeMap());
+        $adapter = new InMemoryFilesystemAdapter(Visibility::PUBLIC, $detector);
+        $adapter->write('file.txt', 'plain text', new Config());
+
+        $listing = iterator_to_array($adapter->listContents('', true));
+
+        $this->assertNull($listing[0]->mimeType());
+    }
+
+    /**
+     * @test
+     */
     public function getting_mimetype_on_a_non_existing_file(): void
     {
         $this->expectException(UnableToRetrieveMetadata::class);
