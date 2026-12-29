@@ -212,7 +212,9 @@ class InMemoryFilesystemAdapter implements FilesystemAdapter
                 }
 
                 if ($deep === true || ! str_contains($subPath, '/')) {
-                    yield new FileAttributes(ltrim($filePath, '/'), $file->fileSize(), $file->visibility(), $file->lastModified(), $file->mimeType());
+                    $relativePath = ltrim($filePath, '/');
+                    $mimeType = $this->mimeTypeDetector->detectMimeType($relativePath, $file->read());
+                    yield new FileAttributes($relativePath, $file->fileSize(), $file->visibility(), $file->lastModified(), $mimeType);
                 }
             }
         }
