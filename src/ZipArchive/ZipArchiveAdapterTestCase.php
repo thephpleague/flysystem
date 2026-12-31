@@ -166,6 +166,23 @@ abstract class ZipArchiveAdapterTestCase extends FilesystemAdapterTestCase
     /**
      * @test
      */
+    public function deleting_a_directory_that_contains_the_first_entry_of_the_archive(): void
+    {
+        $this->givenWeHaveAnExistingFile('a.txt');
+        $this->adapter()->move('a.txt', 'one/a.txt', new Config());
+        $this->givenWeHaveAnExistingFile('one/b.txt');
+        $this->givenWeHaveAnExistingFile('two.txt');
+
+        $this->adapter()->deleteDirectory('one');
+
+        $this->assertFalse($this->adapter()->fileExists('one/a.txt'));
+        $this->assertFalse($this->adapter()->fileExists('one/b.txt'));
+        $this->assertTrue($this->adapter()->fileExists('two.txt'));
+    }
+
+    /**
+     * @test
+     */
     public function list_root_directory(): void
     {
         $this->givenWeHaveAnExistingFile('a.txt');

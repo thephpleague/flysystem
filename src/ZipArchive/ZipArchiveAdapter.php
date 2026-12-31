@@ -148,7 +148,7 @@ final class ZipArchiveAdapter implements FilesystemAdapter
         $archive = $this->zipArchiveProvider->createZipArchive();
         $prefixedPath = $this->pathPrefixer->prefixDirectoryPath($path);
 
-        for ($i = $archive->numFiles; $i > 0; $i--) {
+        for ($i = $archive->numFiles - 1; $i >= 0; $i--) {
             if (($stats = $archive->statIndex($i)) === false) {
                 continue;
             }
